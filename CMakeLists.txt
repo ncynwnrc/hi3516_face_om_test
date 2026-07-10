@@ -1,0 +1,67 @@
+cmake_minimum_required(VERSION 3.7.2)
+
+set(SDK_ENV_NAME "MY_SDK_PATH")
+set(MPP_SDK_ENV_NAME "MY_MPP_SDK_PATH")
+set(CUSTOM_COMPONENTS_PATH_ENV_NAME "CUSTOM_COMPONENTS_PATH")
+
+set(SDK_PATH_ENV $ENV{${SDK_ENV_NAME}})
+set(MPP_SDK_PATH_ENV $ENV{${MPP_SDK_ENV_NAME}})
+set(CUSTOM_COMPONENTS_PATH_ENV $ENV{${CUSTOM_COMPONENTS_PATH_ENV_NAME}})
+get_filename_component(DEFAULT_MPP_SDK_PATH ../ ABSOLUTE)
+set(LEGACY_MPP_SDK_PATH "/home/zbx16/hi_aiot_solution/sdk/Hi3516CV610_SDK_V1.0.2.0")
+if(NOT MPP_SDK_PATH)
+    set(MPP_SDK_PATH ${DEFAULT_MPP_SDK_PATH})
+    if(MPP_SDK_PATH_ENV)
+        if(EXISTS ${MPP_SDK_PATH_ENV})
+            set(MPP_SDK_PATH ${MPP_SDK_PATH_ENV})
+        else()
+            message(FATAL_ERROR "Env variable '${MPP_SDK_ENV_NAME}' set, but '${MPP_SDK_PATH_ENV}', path not exists")
+        endif()
+    elseif(EXISTS ${LEGACY_MPP_SDK_PATH})
+        set(MPP_SDK_PATH ${LEGACY_MPP_SDK_PATH})
+    endif()
+endif()
+set(FRAMEWORK_PATH "${MPP_SDK_PATH}/neutree_framework_app")
+
+# Get SDK path
+if(NOT SDK_PATH)
+    set(SDK_PATH ${FRAMEWORK_PATH})
+    if(SDK_PATH_ENV)
+        if(EXISTS ${SDK_PATH_ENV})
+            set(SDK_PATH ${SDK_PATH_ENV})
+        else()
+            message(FATAL_ERROR "Env variable '${SDK_ENV_NAME}' set, but '${SDK_PATH_ENV}', path not exists")
+        endif()
+    endif()
+endif()
+if(NOT CUSTOM_COMPONENTS_PATH)
+    if(CUSTOM_COMPONENTS_PATH_ENV)
+        if(EXISTS ${CUSTOM_COMPONENTS_PATH_ENV})
+            set(CUSTOM_COMPONENTS_PATH ${CUSTOM_COMPONENTS_PATH_ENV})
+        else()
+            message(FATAL_ERROR "Env variable '${CUSTOM_COMPONENTS_PATH_ENV_NAME}' set, but '${CUSTOM_COMPONENTS_PATH_ENV}', path not exists")
+        endif()
+    endif()
+endif()
+
+# Check SDK path
+if(NOT EXISTS ${SDK_PATH})
+    message(FATAL_ERROR "SDK path Error, Please set SDK_PATH or ${SDK_ENV_NAME} variable")
+endif()
+
+# Get toolchain path
+if(NOT CONFIG_TOOLCHAIN_PATH)
+    if(EXISTS $ENV{MY_TOOLCHAIN_PATH})
+        set(CONFIG_TOOLCHAIN_PATH $ENV{MY_TOOLCHAIN_PATH})
+    endif()
+endif()
+
+include(${SDK_PATH}/tools/cmake/compile.cmake)
+
+# Default project name is the project directory name.
+get_filename_component(parent_dir ${CMAKE_PARENT_LIST_FILE} DIRECTORY)
+get_filename_component(project_dir_name ${parent_dir} NAME)
+set(PROJECT_NAME ${project_dir_name})
+
+message("-- PROJECT_NAME:${PROJECT_NAME}")
+project(${PROJECT_NAME})
